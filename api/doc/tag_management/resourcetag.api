@@ -1,0 +1,72 @@
+syntax = "v1"
+
+type (
+	// 通用响应类型（无数据）
+	Response {
+		Code int    `json:"code"`
+		Msg  string `json:"msg"`
+	}
+	// 为资源打标签请求
+	TagResourceReq {
+		ResourceId   int64   `json:"resourceId" validate:"required"`
+		ResourceType string  `json:"resourceType,optional" validate:"max=50"`
+		TagIds       []int64 `json:"tagIds" validate:"required,min=1,max=50"`
+	}
+	// 为资源打标签响应
+	TagResourceResp {
+		SuccessCount int     `json:"successCount"`
+		FailedCount  int     `json:"failedCount"`
+		FailedTags   []int64 `json:"failedTags,optional"`
+	}
+	// 取消资源标签请求
+	UntagResourceReq {
+		ResourceId   int64   `json:"resourceId" validate:"required"`
+		ResourceType string  `json:"resourceType,optional"`
+		TagIds       []int64 `json:"tagIds" validate:"required,min=1"`
+	}
+	// 按标签查询资源请求
+	QueryResourcesByTagReq {
+		TagIds   []int64 `form:"tagIds" validate:"required,min=1"`
+		Logic    string  `form:"logic,optional,default=AND" validate:"oneof=AND OR"`
+		Page     int     `form:"page,optional,default=1"`
+		PageSize int     `form:"pageSize,optional,default=20"`
+	}
+	// 按标签查询资源响应
+	QueryResourcesByTagResp {
+		ResourceIds []int64 `json:"resourceIds"`
+		Total       int64   `json:"total"`
+		Page        int     `json:"page"`
+		PageSize    int     `json:"pageSize"`
+	}
+	// 获取资源的标签列表请求
+	GetResourceTagsReq {
+		ResourceId   int64  `path:"resourceId"`
+		ResourceType string `form:"resourceType,optional"`
+	}
+	// 获取资源的标签列表响应
+	GetResourceTagsResp {
+		Tags []TagItem `json:"tags"`
+	}
+	TagItem {
+		Id          int64  `json:"id"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Status      int8   `json:"status"`
+		CreatedAt   string `json:"createdAt"`
+	}
+)
+
+service tag_management {
+	@handler TagResource
+	post /api/v1/resource-tags (TagResourceReq) returns (TagResourceResp)
+
+	@handler UntagResource
+	delete /api/v1/resource-tags (UntagResourceReq) returns (Response)
+
+	@handler QueryResourcesByTag
+	get /api/v1/resources/by-tags (QueryResourcesByTagReq) returns (QueryResourcesByTagResp)
+
+	@handler GetResourceTags
+	get /api/v1/resources/:resourceId/tags (GetResourceTagsReq) returns (GetResourceTagsResp)
+}
+

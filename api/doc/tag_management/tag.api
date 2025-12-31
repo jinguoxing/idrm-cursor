@@ -1,0 +1,95 @@
+syntax = "v1"
+
+info (
+	title:   "标签管理API"
+	desc:    "数据标签管理功能API定义"
+	version: "1.0"
+)
+
+type (
+	// 通用响应类型（无数据）
+	Response {
+		Code int    `json:"code"`
+		Msg  string `json:"msg"`
+	}
+	// 创建标签请求
+	CreateTagReq {
+		Name        string `json:"name" validate:"required,min=2,max=50"`
+		Description string `json:"description,optional" validate:"max=200"`
+		Status      int8   `json:"status,optional" validate:"oneof=0 1"`
+	}
+	// 创建标签响应
+	CreateTagResp {
+		Id          int64  `json:"id"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Status      int8   `json:"status"`
+		CreatedAt   string `json:"createdAt"`
+	}
+	// 删除标签请求
+	DeleteTagReq {
+		Id int64 `path:"id"`
+	}
+	// 获取标签详情请求
+	GetTagReq {
+		Id int64 `path:"id"`
+	}
+	// 获取标签详情响应
+	GetTagResp {
+		Id          int64  `json:"id"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Status      int8   `json:"status"`
+		CreatedAt   string `json:"createdAt"`
+		UpdatedAt   string `json:"updatedAt"`
+	}
+	// 标签列表请求
+	ListTagReq {
+		Page     int    `form:"page,optional,default=1"`
+		PageSize int    `form:"pageSize,optional,default=20"`
+		Keyword  string `form:"keyword,optional"`
+	}
+	// 标签列表响应
+	ListTagResp {
+		List     []TagItem `json:"list"`
+		Total    int64     `json:"total"`
+		Page     int       `json:"page"`
+		PageSize int       `json:"pageSize"`
+	}
+	TagItem {
+		Id          int64  `json:"id"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Status      int8   `json:"status"`
+		CreatedAt   string `json:"createdAt"`
+	}
+	// 标签统计响应
+	GetTagStatsResp {
+		List []TagStatsItem `json:"list"`
+	}
+	TagStatsItem {
+		TagId         int64  `json:"tagId"`
+		TagName       string `json:"tagName"`
+		ResourceCount int64  `json:"resourceCount"`
+		CreatedAt     string `json:"createdAt"`
+		LastUsedAt    string `json:"lastUsedAt"`
+	}
+)
+
+service tag_management {
+	@handler CreateTag
+	post /api/v1/tags (CreateTagReq) returns (CreateTagResp)
+
+	@handler DeleteTag
+	delete /api/v1/tags/:id (DeleteTagReq) returns (Response)
+
+	@handler GetTag
+	get /api/v1/tags/:id (GetTagReq) returns (GetTagResp)
+
+	@handler ListTag
+	get /api/v1/tags (ListTagReq) returns (ListTagResp)
+
+	@handler GetTagStats
+	get /api/v1/tags/stats returns (GetTagStatsResp)
+}
+
